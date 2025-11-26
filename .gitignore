@@ -1,0 +1,14 @@
+_build
+maze.exe
+*.cmx
+*.cmi
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+*.lib
+*.pdb
+*.cache
+*.log

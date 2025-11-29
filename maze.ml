@@ -1,3 +1,26 @@
+let print_help =
+  Printf.printf "╔══════════════════════════════════════════════════╗\n";
+  Printf.printf "║  Programme Maze - Labyrinthe                     ║\n";
+  Printf.printf "╠══════════════════════════════════════════════════╣\n";
+  Printf.printf "║ Voici la liste de commandes du programme.        ║\n";
+  Printf.printf "║                                                  ║\n";
+  Printf.printf "║ Usage: ./maze.exe --help                         ║\n";
+  Printf.printf "║  Affiche ce menu d'aide avec toutes les          ║\n";
+  Printf.printf "║  commandes disponibles.                          ║\n";
+  Printf.printf "║                                                  ║\n";
+  Printf.printf "║ Usage: ./maze.exe print <nom du fichier>         ║\n";
+  Printf.printf "║  Affiche le labyrinthe contenu dans le fichier.  ║\n";
+  Printf.printf "║                                                  ║\n";
+  Printf.printf "║ Usage: ./maze.exe solve <nom du fichier>         ║\n";
+  Printf.printf "║  Résout le labyrinthe contenu dans le fichier.   ║\n";
+  Printf.printf "║                                                  ║\n";
+  Printf.printf "║ Usage: ./maze.exe random <n> <m> [r]             ║\n";
+  Printf.printf "║  Génère un labyrinthe aléatoire de taille n x m. ║\n";
+  Printf.printf "║  Optionnellement, utilise r comme graine pour la ║\n";
+  Printf.printf "║  génération aléatoire.                           ║\n";
+  Printf.printf "║                                                  ║\n";
+  Printf.printf "╚══════════════════════════════════════════════════╝\n"
+
 let rec dump_file (ic : in_channel) = 
   try
     let line = input_line ic in 
@@ -6,19 +29,28 @@ let rec dump_file (ic : in_channel) =
   with End_of_file ->
     ()
 
+let open_file fileName =
+  try open_in fileName
+  with Sys_error msg -> 
+    prerr_endline ("Erreur : " ^ msg) ;
+    exit 1
+
+let print_file fileName =
+  let ic = open_file fileName in
+  dump_file ic;
+  close_in ic
+
 let () = 
-    if Array.length Sys.argv <> 2 then begin
-      prerr_endline "Usage : ./maze <nom du fichier>" ;
-      exit 1
-    end ;
-
-    let filename = Sys.argv.(1) in
-    let ic = 
-      try open_in filename
-      with Sys_error msg -> 
-        prerr_endline ("Erreur : " ^ msg) ;
-        exit 1
-    in  
-
-    dump_file ic;
-    close_in ic;
+  match Array.length Sys.argv with
+  | 1 -> print_help
+  | 2 -> (match Sys.argv.(1) with
+         | "--help" | "-h" -> print_help;
+         | _ -> () 
+        );
+  | 3 -> (match Sys.argv.(1) with
+         | "print" -> print_file Sys.argv.(2);
+         | "solve" -> () (* À implémenter plus tard *)
+         | "random" -> () (* À implémenter plus tard *)
+         | _ -> print_help
+        );
+  | _ -> print_help

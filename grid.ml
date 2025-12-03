@@ -34,7 +34,8 @@ let symbol_list_of_symbol_line (str_line : string) : symbol array =
 
 let rec load (str : string) : t = 
   let ic = 
-    try open_in s
+    try 
+      open_in str
     with Sys_error msg -> 
       prerr_endline ("Erreur : " ^ msg) ;
       exit 1

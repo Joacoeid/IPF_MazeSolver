@@ -1,3 +1,5 @@
+let _ = A_star.a_star
+
 let print_help =
   Printf.printf "╔══════════════════════════════════════════════════╗\n";
   Printf.printf "║  Programme Maze - Labyrinthe                     ║\n";

@@ -5,7 +5,6 @@ type coord = {
 
 type node = {
     position : coord;
-    parent : coord;
     g_cost : int;
     h_cost : int;
     f_cost : int;
@@ -38,7 +37,8 @@ let a_star (grid : Grid.grid) (player : node) (dest : node) : node array =
     else if hasSamePos player dest.position then
         (Printf.printf "You are the destination.\n"; empty)
     else
-        let allMap : node array array = [||] in
-        let closedList : bool array array = [||] in
-
         
+        
+
+
+

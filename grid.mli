@@ -1,14 +1,31 @@
-type symbol = 
-  | Empty
-  | Plus
-  | Minus
-  | Pipe
-  | Start
-  | End
-val symbol_of_string : string -> symbol
-val char_of_symbol : symbol -> char
+(**
+ Grid objects and logic 
+ *)
+type coord = {
+  x : int;
+  y : int;
+}
 
-type grid = symbol array array
-val load : string -> grid
-val print : grid -> unit
-val get : grid -> int -> int -> symbol
+type movements = {
+  canLeft  : bool;
+  canRight : bool;
+  canUp    : bool;
+  canDown  : bool;
+}
+
+type cell = {
+  position    : coord;
+  moveOptions : movements;
+}
+
+type world = {
+  width      : int;
+  height     : int;
+  startCell  : coord;
+  endCell    : coord;
+  grid       : cell list list;
+}
+
+val load : string -> world
+val print : world -> unit
+val get : world -> int -> int -> cell

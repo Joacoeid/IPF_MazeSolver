@@ -1,6 +1,4 @@
-let _ = A_star.a_star
-
-let print_help =
+let print_help () =
   Printf.printf "╔══════════════════════════════════════════════════╗\n";
   Printf.printf "║  Programme Maze - Labyrinthe                     ║\n";
   Printf.printf "╠══════════════════════════════════════════════════╣\n";
@@ -44,17 +42,19 @@ let print_file fileName =
 
 let () = 
   match Array.length Sys.argv with
-  | 1 -> print_help
+  | 1 -> print_help ();
   | 2 -> (match Sys.argv.(1) with
-         | "--help" | "-h" -> print_help;
-         | _ -> () 
+         | "--help" | "-h" -> print_help ();
+         | _ -> Printf.printf "Unknown command. Use --help to see available commands.\n"
         );
   | 3 -> (match Sys.argv.(1) with
-         | "print" -> print_file Sys.argv.(2);
+         | "print" -> 
+            let world = Grid.load Sys.argv.(2) in
+            Grid.print world;
          | "solve" -> () (* À implémenter plus tard *)
          | "random" -> () (* À implémenter plus tard *)
-         | _ -> print_help
+         | _ -> Printf.printf "Unknown command. Use --help to see available commands.\n"
         );
-  | _ -> print_help
+  | _ -> Printf.printf "Too many arguments. Use --help to see available commands.\n"
 
   

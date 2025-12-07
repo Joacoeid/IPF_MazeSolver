@@ -24,7 +24,7 @@ type world = {
 }
 
 let rec load (str : string) : world = 
-  let ic = 
+  let ic =
     try 
       open_in str
     with Sys_error msg -> 
@@ -54,7 +54,7 @@ let rec load (str : string) : world =
   let (border_rows, cell_rows) = separate_rows 0 lines [] [] in
   
   let height = List.length cell_rows in
-  let width = if height > 0 then (String.length (List.hd cell_rows) - 1) / 2 else failwith "Invalid grid structure: parity error." in
+  let width = (String.length (List.hd cell_rows) - 1) / 2 in
   
   let s_ref = ref None in
   let e_ref = ref None in
@@ -130,8 +130,14 @@ let rec load (str : string) : world =
   
   let grid = process_rows 0 triples [] in
   
-  let start_pos = match !s_ref with Some p -> p | None -> failwith "Start 'S' not found" in
-  let end_pos = match !e_ref with Some p -> p | None -> failwith "End 'E' not found" in
+  let start_pos = 
+    match !s_ref with 
+      Some p -> p 
+      | None -> failwith "Start 'S' not found" in
+  let end_pos = 
+    match !e_ref with 
+      Some p -> p 
+      | None -> failwith "End 'E' not found" in
   
   { width; height; startCell = start_pos; endCell = end_pos; grid }
 ;;

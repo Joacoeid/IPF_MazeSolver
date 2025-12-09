@@ -1,3 +1,4 @@
+let print_help =
 let print_help () =
   Printf.printf "╔══════════════════════════════════════════════════╗\n";
   Printf.printf "║  Programme Maze - Labyrinthe                     ║\n";

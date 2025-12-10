@@ -5,6 +5,6 @@
 
 (executable
  (name maze)
- (modules grid maze dfs a_star)
+ (modules grid maze dfs)
  (libraries unix)
  (promote (until-clean)))

@@ -59,9 +59,7 @@ let () =
              | None -> Printf.printf "No solution found.\n"
              | Some path -> 
                 Printf.printf "Solution found with %d steps:\n" (List.length path);
-                List.iter (fun c -> 
-                  Printf.printf "Cell (%d, %d)\n" c.position.x c.position.y
-                ) path
+                Dfs.show_solution world path
             );
          | "random" -> () (* À implémenter plus tard *)
          | _ -> Printf.printf "Unknown command. Use --help to see available commands.\n"

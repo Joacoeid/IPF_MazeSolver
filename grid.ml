@@ -187,3 +187,42 @@ let rec print (w : world) : unit =
 
 let get (w : world) (x : int) (y : int) : cell =
   List.nth (List.nth w.grid y) x
+
+let random (n : int) (m : int) (r : int) : world =
+  Random.init r;
+
+  (* Funcion auxiliar para crear una celda aleatoria *)
+  let random_cell x y =
+    {
+      position = { x; y };
+      moveOptions = {
+        canUp    = if y = 0 then false else Random.bool ();
+        canDown  = if y = n-1 then false else Random.bool ();
+        canLeft  = if x = 0 then false else Random.bool ();
+        canRight = if x = m-1 then false else Random.bool ();
+      };
+    }
+  in
+
+  (* Construimos matriz de celdas m x n *)
+  let grid =
+    List.init n (fun y ->
+      List.init m (fun x ->
+        random_cell x y
+      )
+    )
+  in
+
+  (* Elegimos aleatoriamente S y E *)
+  let sx = Random.int m
+  and sy = Random.int n
+  and ex = Random.int m
+  and ey = Random.int n in
+
+  {
+    width = m;
+    height = n;
+    startCell = { x = sx; y = sy };
+    endCell = { x = ex; y = ey };
+    grid;
+  }

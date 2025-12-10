@@ -29,3 +29,4 @@ type world = {
 val load : string -> world
 val print : world -> unit
 val get : world -> int -> int -> cell
+val random : int -> int -> int -> world

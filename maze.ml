@@ -61,7 +61,14 @@ let () =
                 Printf.printf "Solution found with %d steps:\n" (List.length path);
                 Dfs.show_solution world path
             );
-         | "random" -> () (* À implémenter plus tard *)
+          | _ -> Printf.printf "Unknown command. Use --help to see available commands.\n"
+          )
+  | 4 ->  ( match Sys.argv.(1) with 
+          | "random" -> 
+          let n = int_of_string(Sys.argv.(2)) in 
+          let m = int_of_string(Sys.argv.(2)) in 
+          (*let r = int_of_string(Sys.argv.(2)) in *)
+          let world = Grid.random n m 10 in Grid.print world
          | _ -> Printf.printf "Unknown command. Use --help to see available commands.\n"
         );
   | _ -> Printf.printf "Too many arguments. Use --help to see available commands.\n"

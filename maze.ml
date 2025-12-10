@@ -1,4 +1,5 @@
-let print_help =
+open Grid
+
 let print_help () =
   Printf.printf "╔══════════════════════════════════════════════════╗\n";
   Printf.printf "║  Programme Maze - Labyrinthe                     ║\n";
@@ -52,7 +53,16 @@ let () =
          | "print" -> 
             let world = Grid.load Sys.argv.(2) in
             Grid.print world;
-         | "solve" -> () (* À implémenter plus tard *)
+         | "solve" -> 
+            let world = Grid.load Sys.argv.(2) in
+            (match Dfs.solve_dfs world with
+             | None -> Printf.printf "No solution found.\n"
+             | Some path -> 
+                Printf.printf "Solution found with %d steps:\n" (List.length path);
+                List.iter (fun c -> 
+                  Printf.printf "Cell (%d, %d)\n" c.position.x c.position.y
+                ) path
+            );
          | "random" -> () (* À implémenter plus tard *)
          | _ -> Printf.printf "Unknown command. Use --help to see available commands.\n"
         );

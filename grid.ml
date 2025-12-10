@@ -108,7 +108,7 @@ let rec load (str : string) : world =
             let canLeft = if x > 0 then chLeft = ' ' else false in
             let canRight = if x < width - 1 then chRight = ' ' else false in
             
-            let pos = { x; y } in
+            let pos = { x = (x - 1) / 2; y } in
             let cell = createCell pos canUp canDown canLeft canRight ch in
             process_cols (x + 2) (cell :: acc_row)
           else

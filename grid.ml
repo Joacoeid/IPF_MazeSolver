@@ -131,11 +131,11 @@ let rec load (str : string) : world =
   let grid = process_rows 0 triples [] in
   
   let start_pos = 
-    match !s_ref with 
+    match !e_ref with 
       Some p -> p 
       | None -> failwith "Start 'S' not found" in
   let end_pos = 
-    match !e_ref with 
+    match !s_ref with 
       Some p -> p 
       | None -> failwith "End 'E' not found" in
   

@@ -191,7 +191,6 @@ let get (w : world) (x : int) (y : int) : cell =
 let random (n : int) (m : int) (r : int) : world =
   Random.init r;
 
-  (* Funcion auxiliar para crear una celda aleatoria *)
   let random_cell x y =
     {
       position = { x; y };
@@ -204,7 +203,6 @@ let random (n : int) (m : int) (r : int) : world =
     }
   in
 
-  (* Construimos matriz de celdas m x n *)
   let grid =
     List.init n (fun y ->
       List.init m (fun x ->
@@ -213,7 +211,6 @@ let random (n : int) (m : int) (r : int) : world =
     )
   in
 
-  (* Elegimos aleatoriamente S y E *)
   let sx = Random.int m
   and sy = Random.int n
   and ex = Random.int m

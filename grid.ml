@@ -1,8 +1,14 @@
+(* Module Grid :
+   définition des structures de données du labyrinthe,
+   chargement depuis un fichier texte, affichage et génération aléatoire *)
+
+(* Coordonnées entières d'une cellule dans la grille *)
 type coord = {
   x : int;
   y : int;
 }
 
+(* Décrit les déplacements possibles depuis une cellule *)
 type movements = {
   canLeft  : bool;
   canRight : bool;
@@ -10,11 +16,13 @@ type movements = {
   canDown  : bool;
 }
 
+(* Représentation d'une cellule du labyrinthe *)
 type cell = {
   position    : coord;
   moveOptions : movements;
 }
 
+(* Représentation complète du labyrinthe *)
 type world = {
   width      : int;
   height     : int;
@@ -23,7 +31,10 @@ type world = {
   grid       : cell list list;
 }
 
+(* Charge un labyrinthe depuis un fichier ASCII
+   et construit la structure interne du monde *)
 let rec load (str : string) : world = 
+  (* Ouverture sécurisée du fichier *)
   let ic =
     try 
       open_in str
@@ -31,6 +42,7 @@ let rec load (str : string) : world =
       prerr_endline ("Erreur : " ^ msg) ;
       exit 1
   in
+  (* Lecture complète du fichier ligne par ligne *)
   let rec loadFileContent acc =
     try
       let line = input_line ic in
@@ -41,7 +53,7 @@ let rec load (str : string) : world =
   let lines = loadFileContent [] in
   close_in ic;
   
-  (* Separate border rows and cell rows *)
+  (* Séparation des lignes de bordures et des lignes de cellules *)
   let rec separate_rows idx all_lines borders cells =
     match all_lines with
     | [] -> (List.rev borders, List.rev cells)
@@ -53,12 +65,15 @@ let rec load (str : string) : world =
   in
   let (border_rows, cell_rows) = separate_rows 0 lines [] [] in
   
+  (* Calcul des dimensions du labyrinthe *)
   let height = List.length cell_rows in
   let width = (String.length (List.hd cell_rows) - 1) / 2 in
   
+  (* Références pour mémoriser les positions de départ et d'arrivée *)
   let s_ref = ref None in
   let e_ref = ref None in
   
+  (* Création d'une cellule et détection des cellules S (départ) et E (arrivée) *)
   let createCell pos canUp canDown canLeft canRight ch =
     let cell = {
       position = pos;
@@ -74,19 +89,20 @@ let rec load (str : string) : world =
     cell
   in
   
-  (* Process rows to create the grid *)
+  (* Parcours des lignes pour construire la grille de cellules *)
   let rec process_rows y rows_data acc_grid =
     match rows_data with
     | [] -> List.rev acc_grid
     | (border_above, cell_row, border_below) :: rest ->
+      (* Traitement des colonnes d'une ligne donnée *)
       let rec process_cols x acc_row =
-        (* For debug : Printf.printf "width: %d, height: %d\n" width height; *)
+        (* Pour debug : Printf.printf "width: %d, height: %d\n" width height; *)
         if x >= 2*width + 1 then List.rev acc_row
         else
           let ch = cell_row.[x] in
-          (* For debug : Printf.printf "Processing cell at (%d, %d): '%c'\n" x y ch; *)
+          (* Pour debug : Printf.printf "Processing cell at (%d, %d): '%c'\n" x y ch; *)
 
-          (* Only process spaces, S, or E *)
+          (* Vérification de la cohérence de la structure ASCII du labyrinthe *)
           if ch = ' ' || ch = 'S' || ch = 'E' then
             let chAbove = border_above.[x] in
             let chBelow = border_below.[x] in
@@ -103,11 +119,13 @@ let rec load (str : string) : world =
             if not (chLeft = '|' || chLeft = ' ') then
               failwith "Malformed grid structure : unexpected character in cell row left.";
 
+            (* Détermination des déplacements autorisés à partir des bordures *)
             let canUp = chAbove = ' ' in
             let canDown = chBelow = ' ' in
             let canLeft = chLeft = ' ' in
             let canRight = chRight = ' ' in
             
+            (* Calcul des coordonnées de la cellule dans la grille *)
             let pos = { x = (x - 1) / 2; y = y } in
             let cell = createCell pos canUp canDown canLeft canRight ch in
             process_cols (x + 2) (cell :: acc_row)
@@ -118,7 +136,7 @@ let rec load (str : string) : world =
       process_rows (y + 1) rest (row_cells :: acc_grid)
   in
   
-  (* Build triples: (border_above, cell_row, border_below) *)
+  (* Construction des triplets (bordure haute, ligne de cellules, bordure basse) *)
   let rec build_triples borders cells acc =
     match (borders, cells) with
     | ([], []) | (_, []) -> List.rev acc
@@ -128,22 +146,25 @@ let rec load (str : string) : world =
   in
   let triples = build_triples border_rows cell_rows [] in
   
+  (* Construction finale de la grille de cellules *)
   let grid = process_rows 0 triples [] in
   
+  (* Récupération des positions de départ et d'arrivée *)
   let start_pos = 
-    match !e_ref with 
+    match !s_ref with 
       Some p -> p 
       | None -> failwith "Start 'S' not found" in
   let end_pos = 
-    match !s_ref with 
+    match !e_ref with 
       Some p -> p 
       | None -> failwith "End 'E' not found" in
   
   { width; height; startCell = start_pos; endCell = end_pos; grid }
 ;;
 
+(* Affiche le labyrinthe en ASCII *)
 let rec print (w : world) : unit =
-  (* Print top border *)
+  (* Impression de la bordure supérieure *)
   print_string "+";
   let rec print_top_border n =
     if n <= 0 then print_newline ()
@@ -151,7 +172,7 @@ let rec print (w : world) : unit =
   in
   print_top_border w.width;
   
-  (* Print each row *)
+  (* Impression ligne par ligne du labyrinthe *)
   List.iter (fun row ->
     (* Print cell row with left/right walls *)
     List.iter (fun cell ->
@@ -185,12 +206,15 @@ let rec print (w : world) : unit =
   ) w.grid
 ;;
 
+(* Accès à une cellule donnée par ses coordonnées *)
 let get (w : world) (x : int) (y : int) : cell =
   List.nth (List.nth w.grid y) x
 
+(* Génère un labyrinthe aléatoire de taille n x m *)
 let random (n : int) (m : int) (r : int) : world =
   Random.init r;
 
+  (* Génération aléatoire d'une cellule *)
   let random_cell x y =
     {
       position = { x; y };
@@ -211,6 +235,7 @@ let random (n : int) (m : int) (r : int) : world =
     )
   in
 
+  (* Choix aléatoire des cellules de départ et d'arrivée *)
   let sx = Random.int m
   and sy = Random.int n
   and ex = Random.int m

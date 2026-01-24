@@ -10,7 +10,6 @@ Ce projet implémente un système de génération, d'analyse et de résolution d
 - **Affichage** : Représentation visuelle des labyrinthes en mode console
 - **Résolution** : Algorithme DFS pour trouver le chemin le plus court entre le départ et l'arrivée
 - **Génération aléatoire** : Création de labyrinthes aléatoires de dimensions personnalisables
-- **Suite de tests complète** : 42 tests unitaires couvrant l'ensemble des fonctionnalités
 
 ## Structure du projet
 
@@ -24,7 +23,6 @@ projet-ipf-labyrinthe/
 ├── test_maze.ml     # Suite de tests unitaires
 ├── dune             # Configuration de compilation Dune
 ├── dune-project     # Fichier projet Dune
-├── labyrinthe.opam  # Package OPAM
 └── test/            # Fichiers de test (labyrinthes exemples)
     ├── maze_2x1.laby
     ├── maze_3x2.laby
@@ -36,9 +34,9 @@ projet-ipf-labyrinthe/
 
 ## Prérequis
 
-- OCaml (version 4.14 ou supérieure recommandée)
+- OCaml
 - Dune (système de compilation pour OCaml)
-- Bibliothèque Unix (incluse dans la distribution standard d'OCaml)
+- Bibliothèque Unix
 
 ## Installation
 

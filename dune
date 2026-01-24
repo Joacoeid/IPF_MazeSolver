@@ -3,8 +3,18 @@
   (flags
    (:standard -warn-error -A -w -20-26-32-39-27))))
 
+(library
+   (name labyrinthe)
+   (wrapped false)
+   (modules Grid Dfs)
+   (libraries unix))
+
 (executable
- (name maze)
- (modules grid maze dfs)
- (libraries unix)
- (promote (until-clean)))
+   (name maze)
+   (modules Maze)
+   (libraries labyrinthe))
+
+(test
+   (name test_maze)
+   (modules Test_maze)
+   (libraries labyrinthe))

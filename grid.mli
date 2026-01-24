@@ -1,5 +1,5 @@
 (**
- Grid objects and logic 
+ Objets et logique de la grille 
  *)
 type coord = {
   x : int;

@@ -70,8 +70,8 @@ let rec load (str : string) : world =
   let width = (String.length (List.hd cell_rows) - 1) / 2 in
   
   (* Références pour mémoriser les positions de départ et d'arrivée *)
-  let s_ref = ref None in
-  let e_ref = ref None in
+  let start_ref = ref None in
+  let end_ref = ref None in
   
   (* Création d'une cellule et détection des cellules S (départ) et E (arrivée) *)
   let createCell pos canUp canDown canLeft canRight ch =
@@ -84,11 +84,11 @@ let rec load (str : string) : world =
         canDown;
       }
     } in
-    if ch = 'S' then s_ref := Some pos;
-    if ch = 'E' then e_ref := Some pos;
+    if ch = 'S' then end_ref := Some pos;
+    if ch = 'E' then start_ref := Some pos;
     cell
   in
-  
+
   (* Parcours des lignes pour construire la grille de cellules *)
   let rec process_rows y rows_data acc_grid =
     match rows_data with
@@ -96,12 +96,10 @@ let rec load (str : string) : world =
     | (border_above, cell_row, border_below) :: rest ->
       (* Traitement des colonnes d'une ligne donnée *)
       let rec process_cols x acc_row =
-        (* Pour debug : Printf.printf "width: %d, height: %d\n" width height; *)
         if x >= 2*width + 1 then List.rev acc_row
         else
           let ch = cell_row.[x] in
-          (* Pour debug : Printf.printf "Processing cell at (%d, %d): '%c'\n" x y ch; *)
-
+          
           (* Vérification de la cohérence de la structure ASCII du labyrinthe *)
           if ch = ' ' || ch = 'S' || ch = 'E' then
             let chAbove = border_above.[x] in
@@ -109,15 +107,23 @@ let rec load (str : string) : world =
             let chLeft = cell_row.[x - 1] in
             let chRight = cell_row.[x + 1] in
             
-            (* Check characters structure for borders. *)
-            if not (chAbove = '-' || chAbove = ' ') then
-              failwith "Malformed grid structure : unexpected character in border row above.";
-            if not (chBelow = '-' || chBelow = ' ') then
-              failwith "Malformed grid structure : unexpected character in border row below.";
-            if not (chRight = '|' || chRight = ' ') then
-              failwith "Malformed grid structure : unexpected character in cell row right.";
-            if not (chLeft = '|' || chLeft = ' ') then
-              failwith "Malformed grid structure : unexpected character in cell row left.";
+            (* Vérification de la structure des caractères pour les bordures *)
+            if not (chAbove = '-' || chAbove = ' ') then begin
+              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '-' ou espace\n" chAbove;
+              exit 1
+            end;
+            if not (chBelow = '-' || chBelow = ' ') then begin
+              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '-' ou espace\n" chBelow;
+              exit 1
+            end;
+            if not (chRight = '|' || chRight = ' ') then begin
+              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '|' ou espace\n" chRight;
+              exit 1
+            end;
+            if not (chLeft = '|' || chLeft = ' ') then begin
+              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '|' ou espace\n" chLeft;
+              exit 1
+            end;
 
             (* Détermination des déplacements autorisés à partir des bordures *)
             let canUp = chAbove = ' ' in
@@ -129,8 +135,10 @@ let rec load (str : string) : world =
             let pos = { x = (x - 1) / 2; y = y } in
             let cell = createCell pos canUp canDown canLeft canRight ch in
             process_cols (x + 2) (cell :: acc_row)
-          else
-            failwith "Malformed grid structure : unexpected character in cell row.";
+          else begin
+            Printf.eprintf "Erreur : caractere non autorise '%c' dans une cellule (attendu ' ', 'S', ou 'E')\n" ch;
+            exit 1
+          end;
       in
       let row_cells = process_cols 1 [] in
       process_rows (y + 1) rest (row_cells :: acc_grid)
@@ -142,7 +150,9 @@ let rec load (str : string) : world =
     | ([], []) | (_, []) -> List.rev acc
     | (b1 :: b2 :: rest_borders, cell_row :: rest_cells) ->
       build_triples (b2 :: rest_borders) rest_cells ((b1, cell_row, b2) :: acc)
-    | _ -> failwith "Malformed grid structure"
+    | _ -> 
+        Printf.eprintf "Erreur : structure du fichier invalide - nombre de lignes incorrect\n";
+        exit 1
   in
   let triples = build_triples border_rows cell_rows [] in
   
@@ -151,13 +161,17 @@ let rec load (str : string) : world =
   
   (* Récupération des positions de départ et d'arrivée *)
   let start_pos = 
-    match !s_ref with 
+    match !start_ref with 
       Some p -> p 
-      | None -> failwith "Start 'S' not found" in
+      | None -> 
+          Printf.eprintf "Erreur : absence de point de l'entrée 'E' dans le labyrinthe\n";
+          exit 1 in
   let end_pos = 
-    match !e_ref with 
+    match !end_ref with 
       Some p -> p 
-      | None -> failwith "End 'E' not found" in
+      | None -> 
+          Printf.eprintf "Erreur : absence du point de sortie 'S' dans le labyrinthe\n";
+          exit 1 in
   
   { width; height; startCell = start_pos; endCell = end_pos; grid }
 ;;
@@ -174,28 +188,29 @@ let rec print (w : world) : unit =
   
   (* Impression ligne par ligne du labyrinthe *)
   List.iter (fun row ->
-    (* Print cell row with left/right walls *)
+    (* Impression de la ligne de cellules avec murs gauche/droite *)
     List.iter (fun cell ->
-      (* Print left wall *)
+      (* Impression du mur gauche *)
       if cell.moveOptions.canLeft then
         print_string " "
       else
         print_string "|";
-      (* Print cell content *)
-      if cell.position.x = w.startCell.x && cell.position.y = w.startCell.y then
+      (* Impression du contenu de la cellule *)
+      let x = cell.position.x and y = cell.position.y in
+      if x = w.startCell.x && y = w.startCell.y then
         print_string "E"
-      else if cell.position.x = w.endCell.x && cell.position.y = w.endCell.y then
+      else if x = w.endCell.x && y = w.endCell.y then
         print_string "S"
       else
         print_string " "
     ) row;
-    (* Print rightmost wall *)
+    (* Impression du mur le plus à droite *)
     print_string "|\n";
     
-    (* Print bottom border row *)
+    (* Impression de la ligne de bordure inférieure *)
     print_string "+";
     List.iter (fun cell ->
-      (* Print bottom wall *)
+      (* Impression du mur inférieur *)
       if cell.moveOptions.canDown then
         print_string " "
       else

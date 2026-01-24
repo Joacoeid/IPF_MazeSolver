@@ -1,34 +1,34 @@
 (* Implémentation d'un solveur de labyrinthe par parcours en profondeur (DFS) *)
-open Grid
 
 (* Retourne la liste des cellules voisines accessibles depuis une cellule donnée *)
 let neighbors (w : Grid.world) (c : Grid.cell) : Grid.cell list =
   let x = c.position.x and y = c.position.y in
   let o = c.moveOptions in
   (* On associe chaque direction possible à la position correspondante *)
-  [
+  let movements = [
     (o.canUp   , x    , y-1);
     (o.canDown , x    , y+1);
     (o.canLeft , x-1  , y);
     (o.canRight, x+1  , y);
-  ]
+  ] in
   (* On filtre les mouvements autorisés et restant dans les limites de la grille *)
-  |> List.filter_map (fun (ok, nx, ny) ->
-       if ok && nx >= 0 && nx < w.width && ny >= 0 && ny < w.height
-       then Some (get w nx ny)
-       else None
-     )
+  List.filter_map (fun (ok, nx, ny) ->
+      if ok && nx >= 0 && nx < w.width && ny >= 0 && ny < w.height
+      then Some (Grid.get w nx ny)
+      else None
+    ) movements
+;;
 
 (* Résout le labyrinthe en utilisant une recherche DFS
    et retourne le plus court chemin trouvé (s'il existe) *)
-let solve_dfs (w : Grid.world) : cell list option =
+let solve_dfs (w : Grid.world) : Grid.cell list option =
   (* Tableau pour marquer les cellules déjà visités *)
   let visited = Array.make_matrix w.width w.height false in
   (* Meilleur chemin trouvé jusqu'à présent *)
-  let best : cell list option ref = ref None in
+  let best : Grid.cell list option ref = ref None in
 
   (* Fonction récursive de parcours en profondeur *)
-  let rec dfs c path =
+  let rec dfs (c : Grid.cell) path =
     let x = c.position.x and y = c.position.y in
     (* Si la cellule a déjà été visitée, on arrête l'exploration *)
     if visited.(x).(y) then ()
@@ -57,7 +57,7 @@ let solve_dfs (w : Grid.world) : cell list option =
   in
 
   (* Démarrage de la recherche depuis la cellule de départ *)
-  let start = get w w.startCell.x w.startCell.y in
+  let start = Grid.get w w.startCell.x w.startCell.y in
   dfs start [];
   !best
 
@@ -65,7 +65,7 @@ let solve_dfs (w : Grid.world) : cell list option =
 let print_solution (w : Grid.world) (path : Grid.cell list) : unit =
   (* Teste si une cellule donnée appartient au chemin solution *)
   let in_path x y =
-    List.exists (fun c -> c.position.x = x && c.position.y = y) path
+    List.exists (fun (c : Grid.cell) -> c.position.x = x && c.position.y = y) path
   in
 
   (* Impression de la bordure supérieure du labyrinthe *)
@@ -77,7 +77,7 @@ let print_solution (w : Grid.world) (path : Grid.cell list) : unit =
 
   (* Impression ligne par ligne du labyrinthe *)
   List.iter (fun row ->
-    List.iter (fun cell ->
+    List.iter (fun (cell : Grid.cell) ->
       if cell.moveOptions.canLeft then print_string " " else print_string "|";
       let x = cell.position.x and y = cell.position.y in
       if x = w.startCell.x && y = w.startCell.y then print_string "E"
@@ -87,7 +87,7 @@ let print_solution (w : Grid.world) (path : Grid.cell list) : unit =
     print_string "|\n";
 
     print_string "+";
-    List.iter (fun cell ->
+    List.iter (fun (cell : Grid.cell) ->
       if cell.moveOptions.canDown then print_string " " else print_string "-";
       print_string "+"
     ) row;

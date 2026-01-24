@@ -1,93 +1,160 @@
-# Projet IPF
-
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.dsi.universite-paris-saclay.fr/alejandro.perez-svetlitsky/projet-ipf-labyrinthe.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.dsi.universite-paris-saclay.fr/alejandro.perez-svetlitsky/projet-ipf-labyrinthe/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
+# Projet Labyrinthe
 
 ## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Ce projet implémente un système de génération, d'analyse et de résolution de labyrinthes en OCaml. Le programme permet de charger des labyrinthes depuis des fichiers texte au format ASCII, de les afficher, de les résoudre en utilisant l'algorithme de parcours en profondeur (DFS), et de générer des labyrinthes aléatoires.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+## Fonctionnalités
+
+- **Chargement de labyrinthes** : Lecture de fichiers au format ASCII avec validation stricte du format
+- **Affichage** : Représentation visuelle des labyrinthes en mode console
+- **Résolution** : Algorithme DFS pour trouver le chemin le plus court entre le départ et l'arrivée
+- **Génération aléatoire** : Création de labyrinthes aléatoires de dimensions personnalisables
+- **Suite de tests complète** : 42 tests unitaires couvrant l'ensemble des fonctionnalités
+
+## Structure du projet
+
+```
+projet-ipf-labyrinthe/
+├── grid.ml          # Module de gestion de la grille (chargement, affichage, génération)
+├── grid.mli         # Interface du module Grid
+├── dfs.ml           # Module de résolution par parcours en profondeur
+├── dfs.mli          # Interface du module Dfs
+├── maze.ml          # Programme principal (interface en ligne de commande)
+├── test_maze.ml     # Suite de tests unitaires
+├── dune             # Configuration de compilation Dune
+├── dune-project     # Fichier projet Dune
+├── labyrinthe.opam  # Package OPAM
+└── test/            # Fichiers de test (labyrinthes exemples)
+    ├── maze_2x1.laby
+    ├── maze_3x2.laby
+    ├── maze_4x4.laby
+    ├── maze_4x8.laby
+    ├── maze_6x6.laby
+    └── maze_100x100.laby
+```
+
+## Prérequis
+
+- OCaml (version 4.14 ou supérieure recommandée)
+- Dune (système de compilation pour OCaml)
+- Bibliothèque Unix (incluse dans la distribution standard d'OCaml)
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Cloner le dépôt
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+git clone https://gitlab.dsi.universite-paris-saclay.fr/alejandro.perez-svetlitsky/projet-ipf-labyrinthe.git
+cd projet-ipf-labyrinthe
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Compiler le projet
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+```bash
+dune build
+```
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+Les exécutables seront générés dans le répertoire `_build/default/` :
+- `maze.exe` : Programme principal
+- `test_maze.exe` : Suite de tests
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Utilisation
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+### Afficher l'aide
 
-## License
-For open source projects, say how it is licensed.
+```bash
+_build/default/maze.exe --help
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Afficher un labyrinthe
+
+```bash
+_build/default/maze.exe print test/maze_4x4.laby
+```
+
+### Résoudre un labyrinthe
+
+```bash
+_build/default/maze.exe solve test/maze_4x4.laby
+```
+
+La solution sera affichée avec le chemin marqué par des astérisques (*).
+
+### Générer un labyrinthe aléatoire
+
+```bash
+# Génération avec graine par défaut
+_build/default/maze.exe random 5 5
+
+# Génération avec graine personnalisée (pour reproductibilité)
+_build/default/maze.exe random 5 5 42
+```
+
+## Format des fichiers labyrinthe
+
+Les fichiers labyrinthe utilisent un format ASCII strict :
+
+- `+` : Coins de la grille
+- `-` : Murs horizontaux
+- `|` : Murs verticaux
+- ` ` (espace) : Passages ou cellules
+- `S` : Point de départ (Start)
+- `E` : Point d'arrivée (End)
+
+Exemple de fichier valide :
+
+```
++-+-+-+-+
+|E  |   |
++ +-+ + +
+|   | | |
++ + + + +
+| |   | |
++ + +-+ +
+|   |  S|
++-+-+-+-+
+```
+
+### Règles de validation
+
+- Un seul point de départ (S) et un seul point d'arrivée (E) obligatoires
+- Les caractères doivent être correctement alignés
+- Seuls les caractères autorisés sont acceptés
+- Les murs du contour sont systématiquement présents
+
+## Exécution des tests
+
+### Lancer tous les tests
+
+```bash
+dune test
+```
+
+### Exécuter directement la suite de tests
+
+```bash
+_build/default/test_maze.exe
+```
+
+## Architecture du code
+
+### Module Grid
+
+Gère la structure de données du labyrinthe et les opérations de base :
+- `load` : Charge un labyrinthe depuis un fichier
+- `print` : Affiche un labyrinthe
+- `get` : Accède à une cellule spécifique
+- `random` : Génère un labyrinthe aléatoire
+
+### Module Dfs
+
+Implémente l'algorithme de résolution :
+- `neighbors` : Retourne les cellules voisines accessibles
+- `solve_dfs` : Résout le labyrinthe par parcours en profondeur
+- `show_solution` : Affiche le labyrinthe avec la solution
+
+## Auteur
+
+Alejandro Perez Svetlitsky
+Joaquin Eid Mier

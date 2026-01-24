@@ -45,10 +45,12 @@ let assert_equal (test_name : string) expected actual =
   end
 
 (* ============================================ *)
-(* Tests unitaires du module Grid              *)
+(* ======  Tests unitaires module Grid   ====== *)
 (* ============================================ *)
 
-(* Tests de Grid.load *)
+(* ==================================== *)
+(*  Tests de Grid.load                   *)
+(* ==================================== *) 
 let test_grid_load () =
   Printf.printf "\n---- Tests Grid.load ----\n";
   
@@ -75,7 +77,9 @@ let test_grid_load () =
   assert_true "Grid.load - startCell et endCell distincts"
     (w2.startCell.x <> w2.endCell.x || w2.startCell.y <> w2.endCell.y)
 
-(* Tests de Grid.get *)
+(* ==================================== *)
+(* Tests de Grid.get                    *)
+(* ==================================== *) 
 let test_grid_get () =
   Printf.printf "\n---- Tests Grid.get ----\n";
   
@@ -95,7 +99,9 @@ let test_grid_get () =
   assert_true "Grid.get - cellule a des moveOptions définis" 
     (cell_00.moveOptions.canLeft = true || cell_00.moveOptions.canLeft = false)
 
-(* Tests de Grid.random *)
+(* ==================================== *)
+(* Tests de Grid.random                 *)
+(* ==================================== *)
 let test_grid_random () =
   Printf.printf "\n---- Tests Grid.random ----\n";
   
@@ -131,7 +137,9 @@ let test_grid_random () =
   assert_true "Grid.random - reproductibilité endCell" 
     (w1.endCell.x = w2.endCell.x && w1.endCell.y = w2.endCell.y)
 
-(* Tests de Grid.print *)
+(* ==================================== *)
+(* Tests de Grid.print                  *)
+(* ==================================== *)
 let test_grid_print () =
   Printf.printf "\n---- Tests Grid.print ----\n";
   
@@ -141,10 +149,12 @@ let test_grid_print () =
   assert_true "Grid.print - exécution sans erreur" true
 
 (* ============================================ *)
-(* Tests unitaires du module Dfs               *)
+(* ====== Tests unitaires du module Dfs  ====== *)
 (* ============================================ *)
 
-(* Tests de Dfs.neighbors *)
+(* ==================================== *)
+(* Tests de Dfs.neighbors               *)
+(* ==================================== *)
 let test_dfs_neighbors () =
   Printf.printf "\n---- Tests Dfs.neighbors ----\n";
   
@@ -169,39 +179,9 @@ let test_dfs_neighbors () =
   assert_true "Dfs.neighbors - coin a au plus 2 voisins" 
     (List.length corner_neighbors <= 2)
 
-(* Tests de Dfs.solve_dfs *)
-let test_dfs_solve_dfs () =
-  Printf.printf "\n---- Tests Dfs.solve_dfs ----\n";
-  
-  (* Test 1 : Résolution maze_2x1 *)
-  let w1 = Grid.load (resolve_test_path "test/maze_2x1.laby") in
-  let solution1 = Dfs.solve_dfs w1 in
-  assert_true "Dfs.solve_dfs maze_2x1 - solution trouvée" (solution1 <> None);
-  
-  (* Test 2 : Résolution maze_3x2 *)
-  let w2 = Grid.load (resolve_test_path "test/maze_3x2.laby") in
-  let solution2 = Dfs.solve_dfs w2 in
-  assert_true "Dfs.solve_dfs maze_3x2 - solution trouvée" (solution2 <> None);
-  
-  (* Test 3 : Vérifier que la solution est un chemin valide *)
-  (match solution2 with
-   | Some path -> 
-       assert_true "Dfs.solve_dfs - chemin non vide" (List.length path >= 2);
-       let first = List.hd path in
-       let last = List.hd (List.rev path) in
-       assert_true "Dfs.solve_dfs - commence à startCell" 
-         (first.position.x = w2.startCell.x && first.position.y = w2.startCell.y);
-       assert_true "Dfs.solve_dfs - termine à endCell" 
-         (last.position.x = w2.endCell.x && last.position.y = w2.endCell.y)
-   | None -> 
-       assert_true "Dfs.solve_dfs - ne devrait pas retourner None" false);
-  
-  (* Test 4 : Résolution maze_4x4 *)
-  let w3 = Grid.load (resolve_test_path "test/maze_4x4.laby") in
-  let solution3 = Dfs.solve_dfs w3 in
-  assert_true "Dfs.solve_dfs maze_4x4 - solution trouvée" (solution3 <> None)
-
-(* Tests de Dfs.show_solution *)
+(* ==================================== *)
+(* Tests de Dfs.show_solution           *)
+(* ==================================== *)
 let test_dfs_show_solution () =
   Printf.printf "\n---- Tests Dfs.show_solution ----\n";
   
@@ -216,8 +196,73 @@ let test_dfs_show_solution () =
   | None ->
       assert_true "Dfs.show_solution - solution devrait exister" false
 
+(* ==================================== *)
+(* Données chemins optimaux             *)
+(* ==================================== *)
+
+(* Table associant chaque fichier maze avec solution a la longueur optimale du chemin *)
+let optimal_path_lengths = [
+  ("test/dfs/solution/maze_01.laby", 2);
+  ("test/dfs/solution/maze_02.laby", 2);
+  ("test/dfs/solution/maze_03.laby", 3);
+  ("test/dfs/solution/maze_04.laby", 3);
+  ("test/dfs/solution/maze_05.laby", 4);
+  ("test/dfs/solution/maze_06.laby", 3);
+  ("test/dfs/solution/maze_07.laby", 5);
+  ("test/dfs/solution/maze_08.laby", 6);
+  ("test/dfs/solution/maze_09.laby", 4);
+  ("test/dfs/solution/maze_10.laby", 6);
+]
+
+(* ==================================== *)
+(* Tests DFS sans solutions             *)
+(* ==================================== *)
+
+let test_dfs_no_solution () =
+  Printf.printf "\n=== Tests DFS - Labyrinthes sans solution ===\n";
+  
+  (* Tester les 10 fichiers sans solution *)
+  List.iter (fun i ->
+    let filename = Printf.sprintf "test/dfs/no-solution/maze_%02d.laby" i in
+    let path = resolve_test_path filename in
+    let w = Grid.load path in
+    let solution = Dfs.solve_dfs w in
+    
+    (* Test : Aucune solution ne doit être trouvée *)
+    let test_name = Printf.sprintf "DFS %s - aucune solution" 
+      (Filename.basename filename) in
+    assert_true test_name (solution = None)
+  ) (List.init 10 (fun x -> x + 1))  (* Génère la liste [1;2;...;10] *)
+
+(* ==================================== *)
+(* Tests DFS avec solutions             *)
+(* ==================================== *)
+let test_dfs_optimal_solutions () =
+  Printf.printf "\n=== Tests DFS - Optimalite des solutions ===\n";
+  
+  (* Tester chaque labyrinthe avec solution *)
+  List.iter (fun (filename, expected_length) ->
+    let path = resolve_test_path filename in
+    let w = Grid.load path in
+    let solution = Dfs.solve_dfs w in
+    
+    (* Test 1 : Une solution doit etre trouvee *)
+    let test_name_found = Printf.sprintf "DFS %s - solution trouvee" 
+      (Filename.basename filename) in
+    assert_true test_name_found (solution <> None);
+    
+    (* Test 2 : La longueur du chemin doit etre optimale *)
+    match solution with
+    | Some path ->
+        let actual_length = List.length path in
+        let test_name_optimal = Printf.sprintf "DFS %s - chemin optimal (attendu: %d)" 
+          (Filename.basename filename) expected_length in
+        assert_equal test_name_optimal expected_length actual_length
+    | None -> ()
+  ) optimal_path_lengths
+
 (* ============================================ *)
-(* Fonction principale qui lance tous les tests *)
+(* ====== Fonctions principale de tests  ====== *)
 (* ============================================ *)
 
 let () =
@@ -233,8 +278,11 @@ let () =
   
   (* Exécution des tests Dfs *)
   test_dfs_neighbors ();
-  test_dfs_solve_dfs ();
   test_dfs_show_solution ();
+  
+  (* Exécution des nouveaux tests DFS *)
+  test_dfs_no_solution ();
+  test_dfs_optimal_solutions ();
   
   (* Résumé des résultats *)
   Printf.printf "\n+--------------------------------------------------+\n";

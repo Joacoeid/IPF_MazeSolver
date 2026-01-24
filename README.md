@@ -24,6 +24,15 @@ projet-ipf-labyrinthe/
 ├── dune             # Configuration de compilation Dune
 ├── dune-project     # Fichier projet Dune
 └── test/            # Fichiers de test (labyrinthes exemples)
+    ├── dfs # Fichiers .laby pour tester algorithme DFS de solution.
+        ├── solution # Labyrinthes avec solution.
+            ├── maze_01.laby
+            ├── ...
+            ├── maze_10.laby
+        ├── no-solution Labyrinthes sans solution.
+            ├── maze_01.laby
+            ├── ...
+            ├── maze_10.laby
     ├── maze_2x1.laby
     ├── maze_3x2.laby
     ├── maze_4x4.laby
@@ -152,7 +161,12 @@ Implémente l'algorithme de résolution :
 - `solve_dfs` : Résout le labyrinthe par parcours en profondeur
 - `show_solution` : Affiche le labyrinthe avec la solution
 
+### Infrastructure Tests
+
+Implémente des tests unitaires pour chacun des modules du projet.
+
+
 ## Auteur
 
-Alejandro Perez Svetlitsky
-Joaquin Eid Mier
+#### Alejandro Perez Svetlitsky
+#### Joaquin Eid Mier

@@ -19,47 +19,61 @@ let neighbors (w : Grid.world) (c : Grid.cell) : Grid.cell list =
     ) movements
 ;;
 
-(* Résout le labyrinthe en utilisant une recherche DFS
-   et retourne le plus court chemin trouvé (s'il existe) *)
+(* Résout le labyrinthe en utilisant l'algorithme DFS *)
 let solve_dfs (w : Grid.world) : Grid.cell list option =
-  (* Tableau pour marquer les cellules déjà visités *)
-  let visited = Array.make_matrix w.width w.height false in
-  (* Meilleur chemin trouvé jusqu'à présent *)
-  let best : Grid.cell list option ref = ref None in
 
-  (* Fonction récursive de parcours en profondeur *)
-  let rec dfs (c : Grid.cell) path =
-    let x = c.position.x and y = c.position.y in
-    (* Si la cellule a déjà été visitée, on arrête l'exploration *)
-    if visited.(x).(y) then ()
-    else begin
-      visited.(x).(y) <- true;
-      (* Chemin courant incluant la cellule actuelle *)
-      let current_path = c :: path in
-      
-      (* Si on atteint la cellule de sortie, on met à jour le meilleur chemin *)
-      if c.position.x = w.endCell.x && c.position.y = w.endCell.y then begin
-        let found = List.rev current_path in
-        match !best with
-        | None -> best := Some found
-        | Some existing ->
-          if List.length found < List.length existing then
-            best := Some found
-      end
-      else begin
-        (* Exploration récursive de toutes les cellules voisines *)
-        List.iter (fun nb -> dfs nb current_path) (neighbors w c)
-      end;
-      
-      (* Backtracking : on démarque la cellule pour permettre d'autres chemins *)
-      visited.(x).(y) <- false
-    end
+  (* Test si une cellule est déjà visitée *)
+  let rec mem_cell (c : Grid.cell) (visited : Grid.cell list) : bool =
+    match visited with
+    | [] -> false
+    | v :: (rest : Grid.cell list) ->
+        v.position.x = c.position.x &&
+        v.position.y = c.position.y
+        || mem_cell c rest
   in
 
-  (* Démarrage de la recherche depuis la cellule de départ *)
+  (* Garde le chemin le plus court *)
+  let best_path (p1 : Grid.cell list option) (p2 : Grid.cell list option) : Grid.cell list option =
+    match p1, p2 with
+    | None, x -> x
+    | x, None -> x
+    | Some a, Some b ->
+        if List.length a < List.length b then Some a else Some b
+  in
+
+  let rec dfs (c : Grid.cell)
+              (visited : Grid.cell list)
+              (path : Grid.cell list)
+            : Grid.cell list option =
+    (* Si déjà visitée, on abandonne *)
+    if mem_cell c visited then
+      None
+    else
+      let visited' = c :: visited in
+      let path' = c :: path in
+
+      (* Si on est à la sortie *)
+      if c.position.x = w.endCell.x
+         && c.position.y = w.endCell.y
+      then
+        Some (List.rev path')
+      else
+        let neighbors_list = neighbors w c in
+
+        let rec explore lst best =
+          match lst with
+          | [] -> best
+          | nb :: rest ->
+              let result = dfs nb visited' path' in
+              let best' = best_path best result in
+              explore rest best'
+        in
+        explore neighbors_list None
+  in
+
   let start = Grid.get w w.startCell.x w.startCell.y in
-  dfs start [];
-  !best
+  dfs start [] []
+;;
 
 (* Affiche le labyrinthe en ASCII avec le chemin solution *)
 let print_solution (w : Grid.world) (path : Grid.cell list) : unit =

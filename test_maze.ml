@@ -6,7 +6,7 @@ let test_passed = ref 0
 let test_failed = ref 0
 
 (* Résolveur de chemin pour les fichiers de test *)
-(* Selon la version de dune, les fichier de test peut se trouver à différents endroits *)
+(* Selon la command dune tests ou *)
 let resolve_test_path filename =
   let candidates = [
     filename;                    (* Depuis racine du projet *)
@@ -98,6 +98,36 @@ let test_grid_get () =
   (* Test 3 : Vérifier que les cellules ont des moveOptions définis *)
   assert_true "Grid.get - cellule a des moveOptions définis" 
     (cell_00.moveOptions.canLeft = true || cell_00.moveOptions.canLeft = false)
+
+(* ==================================== *)
+(* Tests de Grid.load - fichiers incorrects *)
+(* ==================================== *)
+let test_grid_load_invalid () =
+  Printf.printf "\n---- Tests Grid.load - fichiers incorrects ----\n";
+  
+  let test_invalid_file filename expected_error_msg =
+    let test =
+      let path = resolve_test_path filename in
+      
+      (* Capturer le code de sortie pour vérifier qu'il échoue *)
+      try
+        let w = Grid.load path in
+        false  (* Le chargement a réussi, ce n'est pas attendu *)
+      with
+      | _ -> true  (* Une exception a été levée, c'est attendu *)
+    in
+
+    assert_true 
+      (Printf.sprintf "Grid.load - fichier invalide : %s" expected_error_msg) 
+      test
+  in
+  
+  (* Test des différents cas d'erreur *)
+  test_invalid_file "test/incorrect/missing_start.laby" "absence de point de l'entrée";
+  test_invalid_file "test/incorrect/missing_end.laby" "absence du point de sortie";
+  test_invalid_file "test/incorrect/invalid_char.laby" "caractere non autorise";
+  test_invalid_file "test/incorrect/bad_alignment.laby" "mauvais alignement";
+  test_invalid_file "test/incorrect/wrong_structure.laby" "structure du fichier invalide"
 
 (* ==================================== *)
 (* Tests de Grid.random                 *)
@@ -273,6 +303,7 @@ let () =
   (* Exécution des tests Grid *)
   test_grid_load ();
   test_grid_get ();
+  test_grid_load_invalid ();
   test_grid_random ();
   test_grid_print ();
   

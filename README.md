@@ -15,30 +15,36 @@ Ce projet implémente un système de génération, d'analyse et de résolution d
 
 ```
 projet-ipf-labyrinthe/
-├── grid.ml          # Module de gestion de la grille (chargement, affichage, génération)
-├── grid.mli         # Interface du module Grid
-├── dfs.ml           # Module de résolution par parcours en profondeur
-├── dfs.mli          # Interface du module Dfs
-├── maze.ml          # Programme principal (interface en ligne de commande)
-├── test_maze.ml     # Suite de tests unitaires
-├── dune             # Configuration de compilation Dune
-├── dune-project     # Fichier projet Dune
-└── test/            # Fichiers de test (labyrinthes exemples)
-    ├── dfs # Fichiers .laby pour tester algorithme DFS de solution.
-        ├── solution # Labyrinthes avec solution.
-            ├── maze_01.laby
-            ├── ...
-            ├── maze_10.laby
-        ├── no-solution Labyrinthes sans solution.
-            ├── maze_01.laby
-            ├── ...
-            ├── maze_10.laby
+├── grid.ml        # Module de gestion de la grille (chargement, affichage, génération)
+├── grid.mli       # Interface du module Grid
+├── dfs.ml         # Module de résolution par parcours en profondeur
+├── dfs.mli        # Interface du module Dfs
+├── maze.ml        # Programme principal (interface en ligne de commande)
+├── test_maze.ml   # Suite de tests unitaires
+├── dune           # Configuration de compilation Dune
+├── dune-project   # Fichier projet Dune
+└── test/          # Fichiers de test (labyrinthes exemples)
     ├── maze_2x1.laby
     ├── maze_3x2.laby
     ├── maze_4x4.laby
     ├── maze_4x8.laby
     ├── maze_6x6.laby
-    └── maze_100x100.laby
+    ├── maze_100x100.laby
+    ├── dfs/               # Tests algorithme DFS
+    │   ├── solution/      # Labyrinthes avec solution
+    │   │   ├── maze_01.laby
+    │   │   ├── ...
+    │   │   └── maze_10.laby
+    │   └── no-solution/   # Labyrinthes sans solution
+    │       ├── maze_01.laby
+    │       ├── ...
+    │       └── maze_10.laby
+    └── incorrect/         # Fichiers de test pour validation de format
+        ├── missing_start.laby     # Absence de point d'entrée 'E'
+        ├── missing_end.laby       # Absence de point de sortie 'S'
+        ├── invalid_char.laby      # Caractère non autorisé
+        ├── bad_alignment.laby     # Mauvais alignement de structure
+        └── wrong_structure.laby   # Structure de fichier invalide
 ```
 
 ## Prérequis
@@ -106,8 +112,8 @@ Les fichiers labyrinthe utilisent un format ASCII strict :
 - `-` : Murs horizontaux
 - `|` : Murs verticaux
 - ` ` (espace) : Passages ou cellules
-- `S` : Point de départ (Start)
-- `E` : Point d'arrivée (End)
+- `E` : Point d'entrée
+- `S` : Point de sortie
 
 Exemple de fichier valide :
 
@@ -130,19 +136,47 @@ Exemple de fichier valide :
 - Seuls les caractères autorisés sont acceptés
 - Les murs du contour sont systématiquement présents
 
-## Exécution des tests
+## Tests
 
-### Lancer tous les tests
+Le projet inclut une suite de tests unitaires complète qui vérifie le bon fonctionnement de tous les modules.
+
+### Compilation et exécution
 
 ```bash
+# Compiler les tests
+dune build
+
+# Exécuter tous les tests
 dune test
-```
 
-### Exécuter directement la suite de tests
-
-```bash
+# Exécuter directement la suite de tests
 _build/default/test_maze.exe
 ```
+
+### Organisation des tests
+
+La suite de tests est divisée en plusieurs catégories :
+
+#### Tests du module Grid
+- **Chargement** : Vérification de la lecture des fichiers de labyrinthes et extraction correcte des dimensions
+- **Accès aux cellules** : Validation de l'accès aux cellules et de leurs propriétés
+- **Validation de format** : Tests avec fichiers incorrects pour vérifier que les erreurs sont détectées
+  - Fichiers sans point d'entrée ('E')
+  - Fichiers sans point de sortie ('S')
+  - Fichiers avec caractères non autorisés
+  - Fichiers avec mauvais alignement de structure
+  - Fichiers avec structure invalide
+- **Génération aléatoire** : Tests de création de labyrinthes avec reproductibilité (via graines)
+- **Affichage** : Vérification que l'affichage s'exécute sans erreur
+
+#### Tests du module Dfs
+- **Voisins** : Validation de la détection des cellules voisines accessibles
+- **Résolution** : Tests sur 20 labyrinthes différents
+  - 10 labyrinthes **avec solution** : vérification de l'existence et de l'optimalité des chemins trouvés
+  - 10 labyrinthes **sans solution** : confirmation qu'aucun chemin n'est trouvé quand il n'existe pas
+- **Affichage de solution** : Vérification que l'affichage du chemin fonctionne correctement
+
+Les tests vérifient non seulement que le code fonctionne, mais aussi que les solutions trouvées sont optimales (chemin le plus court).
 
 ## Architecture du code
 
@@ -161,12 +195,7 @@ Implémente l'algorithme de résolution :
 - `solve_dfs` : Résout le labyrinthe par parcours en profondeur
 - `show_solution` : Affiche le labyrinthe avec la solution
 
-### Infrastructure Tests
-
-Implémente des tests unitaires pour chacun des modules du projet.
-
-
-## Auteur
+## Auteurs
 
 #### Alejandro Perez Svetlitsky
 #### Joaquin Eid Mier

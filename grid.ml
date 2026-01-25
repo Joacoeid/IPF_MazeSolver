@@ -39,8 +39,7 @@ let rec load (str : string) : world =
     try 
       open_in str
     with Sys_error msg -> 
-      prerr_endline ("Erreur : " ^ msg) ;
-      exit 1
+      raise (Failure ("Erreur : " ^ msg))
   in
   (* Lecture complète du fichier ligne par ligne *)
   let rec loadFileContent acc =
@@ -108,22 +107,14 @@ let rec load (str : string) : world =
             let chRight = cell_row.[x + 1] in
             
             (* Vérification de la structure des caractères pour les bordures *)
-            if not (chAbove = '-' || chAbove = ' ') then begin
-              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '-' ou espace\n" chAbove;
-              exit 1
-            end;
-            if not (chBelow = '-' || chBelow = ' ') then begin
-              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '-' ou espace\n" chBelow;
-              exit 1
-            end;
-            if not (chRight = '|' || chRight = ' ') then begin
-              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '|' ou espace\n" chRight;
-              exit 1
-            end;
-            if not (chLeft = '|' || chLeft = ' ') then begin
-              Printf.eprintf "Erreur : mauvais alignement - caractere '%c' trouve au lieu de '|' ou espace\n" chLeft;
-              exit 1
-            end;
+            if not (chAbove = '-' || chAbove = ' ') then
+              raise (Failure ("Erreur : mauvais alignement - caractere '" ^ Char.escaped chAbove ^ "' trouve au lieu de '-' ou espace"));
+            if not (chBelow = '-' || chBelow = ' ') then
+              raise (Failure ("Erreur : mauvais alignement - caractere '" ^ Char.escaped chBelow ^ "' trouve au lieu de '-' ou espace"));
+            if not (chRight = '|' || chRight = ' ') then
+              raise (Failure ("Erreur : mauvais alignement - caractere '" ^ Char.escaped chRight ^ "' trouve au lieu de '|' ou espace"));
+            if not (chLeft = '|' || chLeft = ' ') then
+              raise (Failure ("Erreur : mauvais alignement - caractere '" ^ Char.escaped chLeft ^ "' trouve au lieu de '|' ou espace"));
 
             (* Détermination des déplacements autorisés à partir des bordures *)
             let canUp = chAbove = ' ' in
@@ -135,10 +126,8 @@ let rec load (str : string) : world =
             let pos = { x = (x - 1) / 2; y = y } in
             let cell = createCell pos canUp canDown canLeft canRight ch in
             process_cols (x + 2) (cell :: acc_row)
-          else begin
-            Printf.eprintf "Erreur : caractere non autorise '%c' dans une cellule (attendu ' ', 'S', ou 'E')\n" ch;
-            exit 1
-          end;
+          else
+            raise (Failure ("Erreur : caractere non autorise '" ^ Char.escaped ch ^ "' dans une cellule (attendu ' ', 'S', ou 'E')"));
       in
       let row_cells = process_cols 1 [] in
       process_rows (y + 1) rest (row_cells :: acc_grid)
@@ -151,8 +140,7 @@ let rec load (str : string) : world =
     | (b1 :: b2 :: rest_borders, cell_row :: rest_cells) ->
       build_triples (b2 :: rest_borders) rest_cells ((b1, cell_row, b2) :: acc)
     | _ -> 
-        Printf.eprintf "Erreur : structure du fichier invalide - nombre de lignes incorrect\n";
-        exit 1
+        raise (Failure "Erreur : structure du fichier invalide - nombre de lignes incorrect")
   in
   let triples = build_triples border_rows cell_rows [] in
   
@@ -164,14 +152,14 @@ let rec load (str : string) : world =
     match !start_ref with 
       Some p -> p 
       | None -> 
-          Printf.eprintf "Erreur : absence de point de l'entrée 'E' dans le labyrinthe\n";
-          exit 1 in
+          raise (Failure "Erreur : absence de point de l'entrée 'E' dans le labyrinthe")
+  in
   let end_pos = 
     match !end_ref with 
       Some p -> p 
       | None -> 
-          Printf.eprintf "Erreur : absence du point de sortie 'S' dans le labyrinthe\n";
-          exit 1 in
+          raise (Failure "Erreur : absence du point de sortie 'S' dans le labyrinthe")
+  in
   
   { width; height; startCell = start_pos; endCell = end_pos; grid }
 ;;

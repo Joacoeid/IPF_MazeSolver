@@ -6,7 +6,7 @@ let test_passed = ref 0
 let test_failed = ref 0
 
 (* Résolveur de chemin pour les fichiers de test *)
-(* Selon la command dune tests ou *)
+(* Selon la commande de tests ou commande manuelle *)
 let resolve_test_path filename =
   let candidates = [
     filename;                    (* Depuis racine du projet *)
